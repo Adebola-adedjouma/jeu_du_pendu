@@ -52,7 +52,7 @@ if(count($parties) == 0){
 }
 ?>
 
-<a href="index.php">Retour au menu</a>
+<a href="accueil.php">Retour au menu</a>
 
 </body>
 </html>
