@@ -3,8 +3,7 @@ require_once("db.php");
 
 $message = "";
 
-if($_SERVER["REQUEST_METHOD"] == "POST"){
-
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $email = trim($_POST["email"]);
     $password = $_POST["password"];
 
@@ -12,28 +11,41 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
     $stmt = $pdo->prepare($sql);
     $stmt->execute([$email]);
 
-    if($stmt->fetch()){
+    if ($stmt->fetch()) {
 
         $message = "Cet email existe déjà.";
 
-    }else{
+    } else {
 
-        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+        if (strlen($password) < 8) {
 
-        $sql = "INSERT INTO users(email, password) VALUES(?, ?)";
-        $stmt = $pdo->prepare($sql);
+            $message = "Le mot de passe doit contenir au moins 8 caractères.";
 
-        $resultat = $stmt->execute([$email, $passwordHash]);
+        } elseif (!preg_match('/[A-Z]/', $password)) {
 
-        if($resultat){
+            $message = "Le mot de passe doit contenir au moins une majuscule.";
 
-            header("Location: connexion.php");
-            exit();
+        } elseif (!preg_match('/[^a-zA-Z0-9]/', $password)) {
 
-        }else{
+            $message = "Le mot de passe doit contenir au moins un caractère spécial.";
 
-            $message = "Erreur lors de l'inscription.";
+        } else {
 
+            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
+            $sql = "INSERT INTO users(email, password) VALUES(?, ?)";
+            $stmt = $pdo->prepare($sql);
+
+            if ($stmt->execute([$email, $passwordHash])) {
+
+                header("Location: connexion.php");
+                exit();
+
+            } else {
+
+                $message = "Erreur lors de l'inscription.";
+
+            }
         }
     }
 }
@@ -50,7 +62,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
 <h1>Inscription</h1>
 
 <?php
-if($message != ""){
+if (!empty($message)) {
     echo "<p>$message</p>";
 }
 ?>
@@ -67,9 +79,13 @@ if($message != ""){
 
     <br><br>
 
-    <button type="submit">
-        S'inscrire
-    </button>
+    <small>
+        Au moins 8 caractères, une majuscule et un caractère spécial.
+    </small>
+
+    <br><br>
+
+    <button type="submit">S'inscrire</button>
 
 </form>
 
