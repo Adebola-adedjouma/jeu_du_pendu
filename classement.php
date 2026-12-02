@@ -74,7 +74,7 @@ $classement = $pdo->query($sql)->fetchAll();
 
 <br>
 
-<a href="index.php">Retour à l'accueil</a>
+<a href="accueil.php">Retour à l'accueil</a>
 
 </body>
 </html>
