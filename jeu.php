@@ -48,10 +48,60 @@ for($i = 0; $i < strlen($mot); $i++){
 }
 
 if(str_replace(" ", "", $mot_affiche) == $mot){
-    $message = "Vous avez gagné !";
+
+    if($_SESSION["difficulty"] == "easy"){
+        $points = 10;
+    }
+    elseif($_SESSION["difficulty"] == "medium"){
+        $points = 20;
+    }
+    else{
+        $points = 30;
+    }
+
+    if($_SESSION["sauvegarde"] == false){
+
+        $user_id = $_SESSION["user_id"];
+
+        $sql = "INSERT INTO games (user_id, difficulty, points, victory)
+                VALUES (?, ?, ?, ?)";
+
+        $stmt = $pdo->prepare($sql);
+
+        $stmt->execute([
+            $user_id,
+            $_SESSION["difficulty"],
+            $points,
+            1
+        ]);
+
+        $_SESSION["sauvegarde"] = true;
+    }
+
+    $message = "Vous avez gagné ! +" . $points . " points";
 }
 
 if($_SESSION["vies"] <= 0){
+
+    if($_SESSION["sauvegarde"] == false){
+
+        $user_id = $_SESSION["user_id"];
+
+        $sql = "INSERT INTO games (user_id, difficulty, points, victory)
+                VALUES (?, ?, ?, ?)";
+
+        $stmt = $pdo->prepare($sql);
+
+        $stmt->execute([
+            $user_id,
+            $_SESSION["difficulty"],
+            0,
+            0
+        ]);
+
+        $_SESSION["sauvegarde"] = true;
+    }
+
     $message = "Vous avez perdu ! Le mot était : " . $mot;
 }
 ?>
