@@ -29,6 +29,7 @@ $classement = $pdo->query($sql)->fetchAll();
 <head>
     <meta charset="UTF-8">
     <title>Classement</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
