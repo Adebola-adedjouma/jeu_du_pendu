@@ -35,6 +35,7 @@ if(isset($_POST["difficulty"])){
 <head>
     <meta charset="UTF-8">
     <title>Nouvelle partie</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
